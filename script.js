@@ -762,11 +762,26 @@ function handleGoogleCredentialResponse(response) {
 }
 
 // Инициализация кнопки Google Identity Services
+let googleAuthInitialized = false;
+
+// Отрисовка кнопки Google
 function initGoogleAuth() {
-  const container = document.querySelector("#google-btn-container");
-  if (!container || typeof google === "undefined" || !google.accounts) {
+  if (googleAuthInitialized) {
     return;
   }
+
+  const container = document.querySelector("#google-btn-container");
+  if (!container) {
+    return;
+  }
+
+  // Если библиотека Google ещё не догрузилась — ждём 200 мс и пробуем снова
+  if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+    setTimeout(initGoogleAuth, 200);
+    return;
+  }
+
+  googleAuthInitialized = true;
 
   google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
@@ -774,7 +789,7 @@ function initGoogleAuth() {
   });
 
   google.accounts.id.renderButton(container, {
-    theme: "filled_black", // отлично подходит под твой тёмный дизайн
+    theme: "filled_black",
     size: "large",
     text: "signup_with",
     shape: "pill",
